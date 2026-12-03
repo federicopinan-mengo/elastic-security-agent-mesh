@@ -153,9 +153,9 @@ semantics of every request. This phase only changes how a request is issued and 
 | T9 | S11 | `docs/security/remediacion-auditoria.md` + final report | parent | done | docs commit |
 | T10 | S12 | Stack 9.5.7: `security.*` domain steps, strict validator, docs pinned to 9.5.7 | parent | done | `c49f737`, `5cafd5a`, docs commit |
 | T11 | S13 | Deploy authentication by API key **or** user and password (`scripts/auth.py`) | parent | done | `17559cc`, `d8ada13`, `2053e5b`, `d86a3c5`, `d0c8a7f`, `186f46b`, `cfd0bc9` |
-| T12 | S14 | Cases domain steps for the five case workflows | worker | done | pending |
-| T13 | S14 | Approval monitor decides from the comment history, not the last comment | parent | done | pending |
-| T14 | S14 | `ruff check .` clean across the repository | parent | done | pending |
+| T12 | S14 | Cases domain steps for the five case workflows | worker | done | `0e00fa0`, `8aff3fe` |
+| T13 | S14 | Approval monitor decides from the comment history, not the last comment | parent | done | `95b835a` |
+| T14 | S14 | `ruff check .` clean across the repository | parent | done | `8cb10c9` |
 | T15 | S14 | Verification runbook for the live-stack checks and the review plan | parent | done | `0c4cc84` |
 | T16 | S14 | The case comments go through `cases.addComment` | parent | done | `8aff3fe` |
 | T17 | S14 | The dead `steps.<name>.status` guard replaced by the on-failure fallback | parent | done | `dec2bd5` |

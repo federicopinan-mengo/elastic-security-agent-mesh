@@ -457,13 +457,14 @@ to the Elasticsearch root; no API key, `Authorization` or `kbn-xsrf` header belo
 `kibana.request` calls Kibana with the credential of the workflow execution context. The path starts with `/api/`.
 
 ```yaml
-- name: add_comment
+- name: isolate_host
   type: kibana.request
   with:
     method: POST
-    path: "/api/cases/{{ inputs.case_id }}/comments"
+    path: /api/endpoint/action/isolate
     body:
-      type: "user"
+      endpoint_ids:
+        - "{{ inputs.endpoint_id }}"
       comment: "{{ inputs.comment }}"
 ```
 
