@@ -321,7 +321,7 @@ The user asked for the whole 9.5.7 backlog to be closed. Four units landed in th
 - `ruff check .` is clean for the first time: the two vendored cloud skill scripts use `datetime.UTC`,
   and the agent validator test keeps its imports in order with an explicit `noqa` for the path
   bootstrap.
-- `docs/security/verification-runbook.md` lists the twenty behaviours that only a live 9.5.7 stack can
+- `docs/security/verification-runbook.md` lists the twenty-two behaviours that only a live 9.5.7 stack can
   prove, with the command or UI action for each, and the review plan for the branch.
 
 - The case comments (the approval request, the approval decision and the dispatch failure alert) now go
@@ -335,3 +335,9 @@ The user asked for the whole 9.5.7 backlog to be closed. Four units landed in th
 Still open, and recorded in the runbook rather than guessed at: the `ai.agent` step, the 9.5.7
 rule-editing fix (#300667), the force delete of a workflow, the `cases.*` payloads, and whether the
 `Authorization` header is echoed in the step logs.
+
+- The branch work landed in `main` and the branches are gone. `feat/deploy-endpoint-validation` carried
+  four commits (the endpoint role check, the endpoint variable fix, the `cases.*` documentation
+  reconciliation and the skill-set sync) and merged into `main` as `0f20cd3`; `feat/security-remediation-auditoria`
+  and `federicopinan` were already contained in `main` and were deleted. `main` is the only branch left,
+  locally and on the remote.
