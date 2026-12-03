@@ -426,11 +426,11 @@ Kibana API calls use the native `kibana.request` step type, where the path is re
 Kibana URL constant is needed:
 
 ```yaml
-- name: add_comment
+- name: get_action_status
   type: kibana.request
   with:
-    method: POST
-    path: "/api/cases/{{ inputs.case_id }}/comments"
+    method: GET
+    path: "/api/endpoint/action/{{ inputs.action_id }}"
 ```
 
 ### 4. Adjust Schedules

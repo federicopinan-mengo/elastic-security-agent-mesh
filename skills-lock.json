@@ -1,215 +1,229 @@
 {
-  "version": 1,
+  "version": 2,
   "skills": {
     "cloud-access-management": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/cloud/access-management/SKILL.md",
-      "computedHash": "042e13fbb9157b07e5d2da5f07a8683986e42627e7b8601c116b39eeab0caeb0"
+      "computedHash": "f2f474a28bd0876f9d512d28eb319148c3d7469077b9450694ea97668933b7ba"
     },
     "cloud-create-project": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/cloud/create-project/SKILL.md",
-      "computedHash": "afd6c119959c3d85563ca0ee271c73817ab11992b55a59d53574d0fbd5630082"
+      "computedHash": ""
     },
     "cloud-manage-project": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/cloud/manage-project/SKILL.md",
-      "computedHash": "8dd7e8f3586fd78b426b6289fc34e280eef6c93741cabd95a6c22430c12c55b3"
+      "computedHash": ""
     },
     "cloud-network-security": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/cloud/network-security/SKILL.md",
-      "computedHash": "fe0869f8a0c853cf8bf52fbd4fe7c71712bdb398ec82f3ef7495ab765fe316e8"
+      "computedHash": "74f07d39fc4566473e2470d9ab373c7c6488b0397b019b888f037196c508716d"
     },
     "cloud-setup": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/cloud/setup/SKILL.md",
-      "computedHash": "6018025124a0709450bf428bb18a12fc55a793e7c5454b261c122923dd657d14"
+      "computedHash": "8502079da4005b27faf7d6e84dabf25068474a597b57de7b604ed9272346e8c1"
     },
     "elasticsearch-audit": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/elasticsearch/elasticsearch-audit/SKILL.md",
-      "computedHash": "44e07ef2e0e2725ea0766b26bef7669b94740cd269616c37d75eb545de314fc9"
+      "computedHash": "fb266aa23c9cb2a1e505f8e2c5c0a917be2815b660616b7d51ff23385eb1a9d0"
     },
     "elasticsearch-authn": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/elasticsearch/elasticsearch-authn/SKILL.md",
-      "computedHash": "aacecf88d891fc405aeff12f0d122e2fe26553529dce12265f8cb0d831bdeec0"
+      "computedHash": "e408b6c25635ff02833138cf790f2630890cc4220da72fb2f1b730c0a01a844a"
     },
     "elasticsearch-authz": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/elasticsearch/elasticsearch-authz/SKILL.md",
-      "computedHash": "2b3e615d8d6b1c9ffe1d62edbb4dc34618626f8848d2b77a1583de1f4a97ce51"
+      "computedHash": "5d750ca9f3fcd13684517ed83ca00f0487bfc978a4f040359afc12660c34e0d2"
     },
     "elasticsearch-esql": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/elasticsearch/elasticsearch-esql/SKILL.md",
-      "computedHash": "e256313e4652f0de4aab465ac5bf25d9f022a5bbadb43fb320c9964e093d0a76"
+      "computedHash": "1fe2797ef90b27a28c44f6d3982db86d47bdaa9298304573e17aed1f32bc2b4c"
     },
     "elasticsearch-file-ingest": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/elasticsearch/elasticsearch-file-ingest/SKILL.md",
-      "computedHash": "2cd6eae497dce24a84389c9feef88ac92bd24e1cae6e07a089a5aecfdb9f51da"
+      "computedHash": "1e64f2c9b0299b14225f97c4fb83215f7d531dee89870791c057b7f2b7e668fc"
+    },
+    "elasticsearch-index-design": {
+      "source": "elastic/agent-skills",
+      "commit": "c0a85e3f7d409db057fece802660627cecf7022c",
+      "sourceType": "github",
+      "skillPath": "skills/elasticsearch/elasticsearch-index-design/SKILL.md",
+      "computedHash": "554ab9b6d6e52d90e1386cff74a95e9f008ca628386c38164fe50c8797793dc4"
+    },
+    "elasticsearch-ingest": {
+      "source": "elastic/agent-skills",
+      "commit": "c0a85e3f7d409db057fece802660627cecf7022c",
+      "sourceType": "github",
+      "skillPath": "skills/elasticsearch/elasticsearch-ingest/SKILL.md",
+      "computedHash": "776467fd46d246019dbc6391f1eb5da32e949c5809e23eb392c6065d97b76799"
     },
     "elasticsearch-onboarding": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/elasticsearch/elasticsearch-onboarding/SKILL.md",
-      "computedHash": "1916a17589199e29c30b859de284676d8be36cdd7efad47c33c2b14d2dfabb28"
+      "computedHash": "0cadfabfa95c779f98d667b975cbc9ed60be86e76509ffeeeeae6498f0b82f24"
     },
     "elasticsearch-security-troubleshooting": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/elasticsearch/elasticsearch-security-troubleshooting/SKILL.md",
-      "computedHash": "f239894e771ba788a0e1ba2c154c2f62ab501fd4519baec1b806c58561bc0e74"
+      "computedHash": "3f60a93e2d3321792877f13a797b659cd6344ea00495ddc05b48c448a0580aa1"
     },
     "kibana-agent-builder": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/kibana/agent-builder/SKILL.md",
-      "computedHash": "4632ac8f76bd89857855fa4adcb45082452b81e15a2bcefabcc4441c81bea5ef"
+      "computedHash": "c3b45e0602604682be244427f3cd69b4269a6fa55856c90f1807a4ffbe132efb"
     },
     "kibana-alerting-rules": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/kibana/kibana-alerting-rules/SKILL.md",
-      "computedHash": "0552750424381ac4010eb089b39c9492e09fefd279472e663cb5d7986eab0455"
+      "computedHash": "69602ff5d049816b65fdb5e7ca1339591690ddff5844e17d367f61b315a0a166"
     },
     "kibana-anomaly-detection": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/kibana/kibana-anomaly-detection/SKILL.md",
-      "computedHash": "dbdd4639f1eb6c4a83595703046bf8f2636eb8e38f0c12cc0949192fff88e9d9"
+      "computedHash": "a32efb91cf48895d5298b183d9c6f7ec209a096210897bc09c61e21e082f32cd"
     },
     "kibana-audit": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/kibana/kibana-audit/SKILL.md",
-      "computedHash": "fa08e56c34e0d85d1bed9ff956755119aff758f86e6b0fccd39163a4f3ff4aeb"
+      "computedHash": "14fc4f06a5862431694cd54a701325485537acd75fba9113a090cf408ad74587"
     },
     "kibana-connectors": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/kibana/kibana-connectors/SKILL.md",
-      "computedHash": "6b7a94b267e85e9c0e8a70c5a75b519e334e380855cfc15e2c59a6d1a7a1c2f4"
+      "computedHash": "0e2467de24b4e161d282a65fd90181a618212e917eefabf2f44fad332f936375"
     },
     "kibana-dashboards": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/kibana/kibana-dashboards/SKILL.md",
-      "computedHash": "28afa27c7a9d1f95dc928065e1afb30c8ebf8d242f5f51ccb49dea783f0669b2"
+      "computedHash": "14e533e2426b7bc616f6ac3d3b4279f9e034e9d866290a28bcbcdcc4438b3c01"
     },
     "kibana-streams": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/kibana/streams/SKILL.md",
-      "computedHash": "e8563c18ab531d3858431be311d54a8ab09d9c35687de9c17313f8fcac621a39"
+      "computedHash": "9c7bf3c5aff4d435d953028ee300de69a7ec0ad112abce87703fc0cbb3a7ef9a"
     },
     "kibana-vega": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/kibana/kibana-vega/SKILL.md",
-      "computedHash": "8cf145ff4af5347926f02bd883e1d835ff42723e9a8fc3c4c2aa298d9139e8b8"
+      "computedHash": "d4f06ebaed4def73a77cd02ff0dfa63490e2b98c0bd02b700c461e74cab0453b"
     },
     "observability-edot-dotnet-instrument": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/edot-dotnet-instrument/SKILL.md",
-      "computedHash": "485a551f6c87c34221fcbdac78d85fc7e9ef4658c250ef3dc3ecd9b93d80ff95"
+      "computedHash": "26b57ecc10ef303c968ee99be275ad6b7ef5ebf23faac67d1bd30d0271706344"
     },
     "observability-edot-dotnet-migrate": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/edot-dotnet-migrate/SKILL.md",
-      "computedHash": "4bc9e913bc339bb3d63d93a41898bea437e29cb12daa9687b60f6207c8b597a0"
+      "computedHash": "ed0d4d54f49470d115246d390833cc9753ed2343e06b14be96a298b34d9da645"
     },
     "observability-edot-java-instrument": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/edot-java-instrument/SKILL.md",
-      "computedHash": "363a1064fd6d9a570d3c1c8fb5fc425622e6dd15ffb36b1c708a5fb1cf728b2b"
+      "computedHash": "c3b8a3fe972f1d3b3f6d7855e867ade0e11e827f12ad0c1f7e823f8f0698d33e"
     },
     "observability-edot-java-migrate": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/edot-java-migrate/SKILL.md",
-      "computedHash": "22ab5664e8f7482b659a47e5721ea2675aa1d4706de0a6ecc7026e0b17536b15"
+      "computedHash": "e361c64b81754b9dd43cf1db836c736f7d3c7ebbc9f51b10e74a8f80ed592b5a"
     },
     "observability-edot-python-instrument": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/edot-python-instrument/SKILL.md",
-      "computedHash": "6b31d7a97172df45f8e57a3f7ad8dbcae7c779879a6e46270717eb7211ceae9f"
+      "computedHash": "fc5b3c640b8dc80c0fd0d371a99f4830148d07b8af4e49d12ee2f2d6befc4e03"
     },
     "observability-edot-python-migrate": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/edot-python-migrate/SKILL.md",
-      "computedHash": "33a72212f2d22c596792273ac44a2ebc81c7aefa2637f3cdb16b839fadf98572"
+      "computedHash": "c9a6e3e20b9599c982c6b28316241b854c5e88e41e96df72838690fc867bc3c0"
     },
     "observability-k8s-investigation": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/k8s-investigation/SKILL.md",
-      "computedHash": "5a0332c0847eb7f4dabddfa4485a9952a673118836f087c82e99fb6136d11434"
+      "computedHash": "001a2f399259182731c8be090fe1a6a8c4a4166a1a2dea23b61dda9910b17fcf"
     },
     "observability-llm-obs": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/llm-obs/SKILL.md",
-      "computedHash": "a8fb50984d788fa2eceb4af0aad5366978e96ef505b3ae2fa49c2c75095466aa"
+      "computedHash": "1289f91a2f5eda5a78f791c10b6c2c249b9c3cbf2dbd53d7b737348209ff64d5"
     },
     "observability-logs-search": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/logs-search/SKILL.md",
-      "computedHash": "f57c543c1d1a35e993a894aac5af471e855c22b05e9e6e1633f9cb8aac786283"
+      "computedHash": "55f75280401c41c1a4114831fcfc9ed64cbdd20ad9548a58f19a309d7d1110ef"
     },
     "observability-manage-slos": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/manage-slos/SKILL.md",
-      "computedHash": "01999d334fa05c88d1970b2108db4b110ca06c2f80cefc31b84f212b8702f788"
+      "computedHash": "67df4290c0d4f7b46195617c4cb1829cdeba08f341388a1f8b188b5dec14b4fa"
     },
     "observability-service-health": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/observability/service-health/SKILL.md",
-      "computedHash": "3c3f3013b134ee12b126dd085056ab95bed262a3796143a86a14c4c1041c6cd2"
+      "computedHash": "d7a10a4aae14c2c4fa40c8623b240d0c58976400191a5a9d6899f171793b4376"
     },
     "security-alert-triage": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/security/alert-triage/SKILL.md",
-      "computedHash": "79a7d4d7cc78efaba755223a5ef0a96786c185bbfefaf362bf37f84d66c76dec"
+      "computedHash": "cb480bf1cd97eb0ca10e4daea0997d63d190ce72d6fc454718f5b4ed56cf983b"
     },
     "security-case-management": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/security/case-management/SKILL.md",
-      "computedHash": "f4687affca8700fa82c168e7d648ae1dddff8372191c6c46cf024602a5121b2b"
+      "computedHash": "cadd262bcf6664c026ee65839de310fd4612f723e80766fc45f59999e2330558"
     },
     "security-detection-rule-management": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/security/detection-rule-management/SKILL.md",
-      "computedHash": "97c57387bc23ff054b79094b6c439496b142a2a16ceabad7e0747f4b1813e97f"
+      "computedHash": "60e952cbde5df00dca7fc50341054a802991f32e67acc520d21ccb9cf4c02704"
     },
     "security-generate-security-sample-data": {
       "source": "elastic/agent-skills",
       "sourceType": "github",
       "skillPath": "skills/security/generate-security-sample-data/SKILL.md",
-      "computedHash": "68cedc66ea2e730ebc8202697e91c47e69b9f7d954d494915e5d91fbf5878647"
+      "computedHash": "a2bf379a42a543261c209f7d05a3f32a325c7bc056f8f86e351e68d8f1ea3bbc"
     }
   }
 }

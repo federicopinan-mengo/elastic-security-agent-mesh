@@ -293,13 +293,14 @@ They take the same credential from the execution context.
       query:
         match_all: {}
 
-- name: add_comment
+- name: isolate_host
   type: kibana.request
   with:
     method: POST
-    path: "/api/cases/{{ inputs.case_id }}/comments"
+    path: /api/endpoint/action/isolate
     body:
-      type: "user"
+      endpoint_ids:
+        - "{{ inputs.endpoint_id }}"
       comment: "{{ inputs.comment }}"
 ```
 

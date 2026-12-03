@@ -20,7 +20,7 @@ This describes Elastic Stack 9.5.7.
 | Capability | Needed for | Minimum |
 | --- | --- | --- |
 | Read/write the repo indices | `elasticsearch.request` steps | `read`, `write`, `create_index` on the indices listed below |
-| Read/write cases | `kibana.request` steps that POST to `/api/cases/...` | `cases:write` (includes comment + status) |
+| Read/write cases | `cases.*` domain steps, plus `approval-monitor.yaml`, which still POSTs to `/api/cases/...` through `kibana.request` | `cases:write` (includes comment + status) |
 | Read/write detection rules | `kibana.request` steps that hit `/api/detection_engine/rules`, plus `security.enableRule` and `security.disableRule` | detection rules read + write, including rule enable/disable |
 | Read/write alerts | `kibana.request` steps that hit `/api/detection_engine/signals/...`, plus `security.setAlertStatus` and `security.setAlertTags` | alerts read + write, including alert status and alert tag management |
 | Execute response actions | `kibana.request` steps that hit `/api/endpoint/action/...` | endpoint response-action execute |
