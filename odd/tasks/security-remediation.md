@@ -41,6 +41,15 @@ S11 — Phase 6: closing document
 S12 — Stack 9.5.7 alignment
 > "Eso esta perfecto, ahora mismo estamos en la version 9.5.7 asi que podes ir a buscar el changelog del nuevo release y podes estar al dia con la solucion y stack de elastic"
 
+S13 — Authentication by API key **or** user and password
+> "Que queda por hacer? Sabes que tambien debemos agregar la opcion que la auth puede ser usuario/contraseña es unab unea practica"
+
+S14 — Close the whole 9.5.7 backlog
+> "Ataca todo"
+
+S15 — The delete path must be correct and coherent
+> "Genmial bueno deja todos los scripts correctos tanto el de deploy como el de delete, commit y push luego lo pruebo"
+
 ## Conversion contract
 
 Authoritative rules for Phase 1b. Derived from Kibana 9.4 source (`workflows_execution_engine/server/step/{elasticsearch_action_step,kibana_action_step,connector_step}.ts`,
@@ -159,6 +168,8 @@ semantics of every request. This phase only changes how a request is issued and 
 | T15 | S14 | Verification runbook for the live-stack checks and the review plan | parent | done | `0c4cc84` |
 | T16 | S14 | The case comments go through `cases.addComment` | parent | done | `8aff3fe` |
 | T17 | S14 | The dead `steps.<name>.status` guard replaced by the on-failure fallback | parent | done | `dec2bd5` |
+| T18 | S15 | Every delete is a dry run until `--yes`; `--purge` removes everything the mesh owns | parent | done | this branch |
+| T19 | S15 | Endpoint role check: a Kibana URL in `ELASTIC_CLOUD_URL` fails the run | parent | done | `a43a31c`, `404e0f2` |
 
 ## Log
 
@@ -341,3 +352,35 @@ rule-editing fix (#300667), the force delete of a workflow, the `cases.*` payloa
   reconciliation and the skill-set sync) and merged into `main` as `0f20cd3`; `feat/security-remediation-auditoria`
   and `federicopinan` were already contained in `main` and were deleted. `main` is the only branch left,
   locally and on the remote.
+
+L11 (2026-12-04, the live audit of the target cluster)
+A read-only audit of the target cluster (no writes) found that the local environment file pointed
+`ELASTIC_CLOUD_URL` at the **Kibana** host (`*.kb.*.found.io`): `GET /` answered with the product page and
+`/_cluster/health` returned 404, so the eight Elasticsearch calls of a deploy would have failed with a
+404 that says nothing about the cause. The endpoint role check (`validate_endpoints`, `a43a31c`) now probes
+both endpoints and fails the run naming the variable that points at the wrong product; the documentation fix
+(`404e0f2`) states that the variable holds the `.es.` host. The cluster is at 9.5.7 on both products, has no
+mesh workflow deployed, none of the `oputils-*` connectors, and the API key in use is a user key with full
+privileges (the least-privilege note assumes a scoped service account).
+
+L12 (2026-12-04, the delete path)
+The delete commands were not coherent: `--delete-workflows` was a dry run until `--yes`, but `--delete-all`
+deleted the agents and the tools even without `--yes`, and nothing could remove the indices or the connectors
+the deploy creates. The delete path is now uniform:
+
+- `delete_tools(yes=False)` and `delete_agents(yes=False)` take the same flag as `delete_workflows`, list what
+  they would delete and change nothing until `--yes`. Both compute their targets from the definitions plus
+  what the API still lists, so tools and agents left by an older revision are removed too. The manually
+  created tools (`MANUALLY_CREATED_TOOLS`) are still preserved.
+- `delete_indices(yes=False)` deletes only the indices in `MESH_INDICES`, and `delete_connectors(yes=False)`
+  only the connectors in `CONNECTOR_SPECS`; every other index, workflow, agent, tool or connector in the space
+  is left alone.
+- `purge(yes=False)` runs all five deletions, dry-run by default, and never re-deploys. `--delete-all` without
+  `--yes` now lists and changes nothing instead of deleting the agents and the tools.
+- `tests/test_purge.py` (16 tests) pins the invariants: no delete without `--yes`, the purge touches only mesh
+  resources, the untagged workflow, the foreign agent, the foreign tool, the foreign connector and the index
+  outside `MESH_INDICES` survive, and `MESH_INDICES` still matches the indices `create_all_indices` creates.
+- Slice boundary: two commits on `fix/delete-path-coherent`, `7c380d4` (the delete path and its tests, 540
+  authored lines) and the documentation commit. The code slice is past the ~400-line review slice; the two
+  commits stand on their own.
+

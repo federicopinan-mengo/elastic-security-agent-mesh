@@ -44,6 +44,9 @@ security decisions, so each row below is a gate.
 | 20 | Force delete | Delete a workflow with `--yes` | the workflow is removed even when it is referenced, and the run log says so |
 | 21 | No credential echo | Trigger any workflow and read the run log | the `Authorization` header value never appears in the step output |
 | 22 | Document removal | Trigger `Remove Knowledge Document` with an existing id and then with a missing one | the first run reports the document as removed, the second reports it as not found and does not fail the workflow |
+| 23 | Every delete is a dry run | `python scripts/setup.py --delete-all` (no `--yes`) | it lists the workflows, agents and tools it would delete and deletes nothing |
+| 24 | Purge is scoped | `python scripts/setup.py --purge` (dry run) | it lists only the mesh workflows, tools, agents, the mesh indices and the two `oputils-*` connectors; deletes nothing |
+| 25 | Purge really deletes | `python scripts/setup.py --purge --yes` | the mesh resources are gone; an index outside the mesh and an untagged workflow stay |
 
 ## Delivery plan
 
