@@ -193,6 +193,17 @@ KNOWLEDGE_BASE_INDICES = [
     "kb-runbooks",
 ]
 
+# Every index this repo creates. The purge deletes these and nothing else.
+MESH_INDICES = [
+    "agent-registry",
+    "investigation-contexts",
+    "action-policies",
+    "dispatch-requests",
+    "approval-requests",
+    "kb-compliance",
+    "agent-metrics",
+] + KNOWLEDGE_BASE_INDICES
+
 WORKFLOW_DIRS = [
     "agents/setup",
     "workflows/ai-agents",
@@ -1698,15 +1709,33 @@ def create_tools(workflow_name_to_id):
 MANUALLY_CREATED_TOOLS = {"security-mesh.agent-registry"}
 
 
-def delete_tools():
+def _list_agent_builder_items(base_url, headers, endpoint, keys):
+    """Return the items of an Agent Builder listing endpoint ([] when unavailable)."""
+    resp = requests.get(f"{base_url}{endpoint}", headers=headers, timeout=30)
+    if not resp.ok:
+        print(f"    [WARN] Could not list {endpoint}: {resp.status_code}")
+        return []
+    body = resp.json()
+    if isinstance(body, list):
+        return body
+    if isinstance(body, dict):
+        for key in keys:
+            value = body.get(key)
+            if isinstance(value, list):
+                return value
+    return []
+
+
+def delete_tools(yes=False):
     """Delete all security-mesh tools from Agent Builder.
 
-    Uses a two-pass strategy:
-      1. Compute expected tool IDs from agent definitions and delete by ID.
-      2. List tools from the API and delete any remaining security-mesh.* tools.
+    Dry-run by default: it lists the tool ids it would delete and changes
+    nothing. Pass yes=True (CLI: `--yes`) to actually delete.
 
-    Tools in MANUALLY_CREATED_TOOLS are preserved (they require UI creation
-    and would be lost on redeploy).
+    The target set is the tool ids computed from the agent definitions plus
+    every `security-mesh.*` tool the API still lists, so tools left behind by
+    an older revision are removed too. Tools in MANUALLY_CREATED_TOOLS are
+    preserved (they require UI creation and would be lost on redeploy).
     """
     print("=== Deleting Security Mesh Tools ===\n")
 
@@ -1721,14 +1750,37 @@ def delete_tools():
                 continue
             expected_ids.add(slugify(tool["name"]))
 
+    expected_ids -= MANUALLY_CREATED_TOOLS
+
+    listed = _list_agent_builder_items(
+        base_url, headers, "/api/agent_builder/tools", ("data", "items", "tools", "results")
+    )
+    targets = sorted(
+        expected_ids
+        | {
+            t.get("id", "")
+            for t in listed
+            if isinstance(t, dict)
+            and t.get("id", "").startswith("security-mesh")
+            and t.get("id", "") not in MANUALLY_CREATED_TOOLS
+        }
+    )
+
+    if not yes:
+        print(f"  DRY RUN — {len(targets)} tool(s) would be deleted:")
+        for tool_id in targets:
+            print(f"    - {tool_id}")
+        print(f"  {len(MANUALLY_CREATED_TOOLS)} manual tool(s) are preserved.")
+        print("  Re-run with --yes to perform the deletion.\n")
+        return 0
+
     deleted = 0
     errors = 0
 
-    expected_ids -= MANUALLY_CREATED_TOOLS
     print(
-        f"  Pass 1: deleting {len(expected_ids)} known tool IDs (preserving {len(MANUALLY_CREATED_TOOLS)} manual tools)..."
+        f"  Deleting {len(targets)} tool(s) (preserving {len(MANUALLY_CREATED_TOOLS)} manual tools)..."
     )
-    for tool_id in sorted(expected_ids):
+    for tool_id in targets:
         del_resp = requests.delete(
             f"{base_url}/api/agent_builder/tools/{tool_id}",
             headers=headers,
@@ -1744,38 +1796,8 @@ def delete_tools():
             errors += 1
         time.sleep(0.1)
 
-    print("\n  Pass 2: checking for any remaining security-mesh tools via API...")
-    resp = requests.get(f"{base_url}/api/agent_builder/tools", headers=headers, timeout=30)
-    if resp.ok:
-        body = resp.json()
-        tools_list = body if isinstance(body, list) else []
-        if isinstance(body, dict):
-            for key in ("data", "items", "tools", "results"):
-                if key in body and isinstance(body[key], list):
-                    tools_list = body[key]
-                    break
-        remaining = [
-            t
-            for t in tools_list
-            if isinstance(t, dict)
-            and t.get("id", "").startswith("security-mesh")
-            and t.get("id", "") not in MANUALLY_CREATED_TOOLS
-        ]
-        for tool in remaining:
-            tool_id = tool.get("id", "")
-            del_resp = requests.delete(
-                f"{base_url}/api/agent_builder/tools/{tool_id}",
-                headers=headers,
-                timeout=15,
-            )
-            if del_resp.ok or del_resp.status_code == 204:
-                print(f"    [deleted] {tool_id}")
-                deleted += 1
-            time.sleep(0.1)
-    else:
-        print(f"    [WARN] Could not list tools: {resp.status_code}")
-
     print(f"\n  Deleted {deleted} tools ({errors} errors)\n")
+    return deleted
 
 
 def create_agents(tool_name_to_id):
@@ -1920,13 +1942,14 @@ def create_agents(tool_name_to_id):
     return agent_name_to_id
 
 
-def delete_agents():
+def delete_agents(yes=False):
     """Delete all security-mesh agents from Agent Builder.
 
-    Uses a two-pass strategy:
-      1. Compute expected agent IDs from definitions and delete by ID.
-         Also tries the hyphen variant (security-mesh-xxx) for legacy agents.
-      2. List agents from the API and delete any remaining security-mesh agents.
+    Dry-run by default: it lists the agent ids it would delete and changes
+    nothing. Pass yes=True (CLI: `--yes`) to actually delete.
+
+    The target set is the agent ids computed from the definitions (dot and
+    hyphen variants) plus every `security-mesh` agent the API still lists.
     """
     print("=== Deleting Security Mesh Agents ===\n")
 
@@ -1941,11 +1964,34 @@ def delete_agents():
         hyphen_id = dot_id.replace("security-mesh.", "security-mesh-", 1)
         expected_ids.add(hyphen_id)
 
+    listed = _list_agent_builder_items(
+        base_url, headers, "/api/agent_builder/agents", ("data", "items", "agents", "results")
+    )
+    targets = sorted(
+        expected_ids
+        | {
+            a.get("id", "")
+            for a in listed
+            if isinstance(a, dict)
+            and (
+                a.get("id", "").startswith("security-mesh.")
+                or a.get("id", "").startswith("security-mesh-")
+            )
+        }
+    )
+
+    if not yes:
+        print(f"  DRY RUN — {len(targets)} agent(s) would be deleted:")
+        for agent_id in targets:
+            print(f"    - {agent_id}")
+        print("  Re-run with --yes to perform the deletion.\n")
+        return 0
+
     deleted = 0
     errors = 0
 
-    print(f"  Pass 1: deleting {len(expected_ids)} known agent IDs (dot + hyphen variants)...")
-    for agent_id in sorted(expected_ids):
+    print(f"  Deleting {len(targets)} agent(s) (dot + hyphen variants)...")
+    for agent_id in targets:
         del_resp = requests.delete(
             f"{base_url}/api/agent_builder/agents/{agent_id}",
             headers=headers,
@@ -1961,40 +2007,152 @@ def delete_agents():
             errors += 1
         time.sleep(0.1)
 
-    print("\n  Pass 2: checking for any remaining security-mesh agents via API...")
-    resp = requests.get(f"{base_url}/api/agent_builder/agents", headers=headers, timeout=30)
-    if resp.ok:
-        body = resp.json()
-        agents_list = body if isinstance(body, list) else []
-        if isinstance(body, dict):
-            for key in ("data", "items", "agents", "results"):
-                if key in body and isinstance(body[key], list):
-                    agents_list = body[key]
-                    break
-        remaining = [
-            a
-            for a in agents_list
-            if isinstance(a, dict)
-            and (
-                a.get("id", "").startswith("security-mesh.")
-                or a.get("id", "").startswith("security-mesh-")
-            )
-        ]
-        for agent in remaining:
-            agent_id = agent.get("id", "")
-            del_resp = requests.delete(
-                f"{base_url}/api/agent_builder/agents/{agent_id}",
-                headers=headers,
-                timeout=15,
-            )
-            if del_resp.ok or del_resp.status_code == 204:
-                print(f"    [deleted] {agent_id}")
-                deleted += 1
-            time.sleep(0.1)
-    else:
-        print(f"    [WARN] Could not list agents: {resp.status_code}")
-
     print(f"\n  Deleted {deleted} agents ({errors} errors)\n")
+    return deleted
+
+
+def delete_indices(yes=False):
+    """Delete the indices this repo owns (MESH_INDICES only).
+
+    Dry-run by default: it lists the indices it would delete and changes
+    nothing. Pass yes=True (CLI: `--yes`) to actually delete. Deleting an
+    index removes every document it holds, so only MESH_INDICES is ever
+    touched; nothing else in the cluster is.
+    """
+    print("=== Deleting Mesh Indices ===\n")
+
+    try:
+        es_url = os.environ["ELASTIC_CLOUD_URL"].rstrip("/")
+        headers = es_headers()
+    except (KeyError, RuntimeError) as exc:
+        print(f"  [WARN] {exc} — skipping index deletion\n")
+        return 0
+
+    present = []
+    for index_name in MESH_INDICES:
+        resp = requests.head(f"{es_url}/{index_name}", headers=headers, timeout=15)
+        if resp.ok:
+            present.append(index_name)
+
+    if not present:
+        print("  No mesh indices found; nothing to delete.\n")
+        return 0
+
+    if not yes:
+        print(
+            f"  DRY RUN — {len(present)} mesh index/indices would be deleted "
+            "(with every document they hold):"
+        )
+        for index_name in present:
+            print(f"    - {index_name}")
+        print("  Re-run with --yes to perform the deletion.\n")
+        return 0
+
+    deleted = 0
+    errors = 0
+    for index_name in present:
+        resp = requests.delete(f"{es_url}/{index_name}", headers=headers, timeout=60)
+        if resp.ok or resp.status_code == 404:
+            print(f"    [deleted] {index_name}")
+            deleted += 1
+        else:
+            print(f"    [FAILED] {index_name}: {resp.status_code} — {resp.text[:200]}")
+            errors += 1
+
+    print(f"\n  Deleted {deleted} index/indices ({errors} error(s))\n")
+    return deleted
+
+
+def delete_connectors(yes=False):
+    """Delete the third-party enrichment connectors this repo provisions.
+
+    Dry-run by default: it lists the connectors it would delete and changes
+    nothing. Pass yes=True (CLI: `--yes`) to actually delete. Only the
+    connectors in CONNECTOR_SPECS are touched; every other connector in the
+    space is left alone.
+    """
+    print("=== Deleting Mesh Connectors ===\n")
+
+    base_url = kibana_base_url()
+    headers = kibana_headers()
+
+    resp = requests.get(f"{base_url}/api/actions/connectors", headers=headers, timeout=30)
+    if not resp.ok:
+        print(f"  [WARN] Could not list connectors: {resp.status_code}\n")
+        return 0
+
+    body = resp.json()
+    items = body if isinstance(body, list) else []
+    if isinstance(body, dict):
+        for key in ("items", "data", "results", "connectors"):
+            if isinstance(body.get(key), list):
+                items = body[key]
+                break
+
+    wanted_ids = {spec["id"] for spec in CONNECTOR_SPECS}
+    wanted_names = {spec["name"] for spec in CONNECTOR_SPECS}
+    targets = [
+        c
+        for c in items
+        if isinstance(c, dict)
+        and (c.get("id", "") in wanted_ids or c.get("name", "") in wanted_names)
+    ]
+
+    if not targets:
+        print("  No mesh connectors found; nothing to delete.\n")
+        return 0
+
+    if not yes:
+        print(f"  DRY RUN — {len(targets)} connector(s) would be deleted:")
+        for connector in targets:
+            print(f"    - {connector.get('name', '')} ({connector.get('id', '')})")
+        print("  Re-run with --yes to perform the deletion.\n")
+        return 0
+
+    deleted = 0
+    errors = 0
+    for connector in targets:
+        connector_id = connector.get("id", "")
+        resp = requests.delete(
+            f"{base_url}/api/actions/connector/{connector_id}", headers=headers, timeout=30
+        )
+        if resp.ok or resp.status_code == 204:
+            print(f"    [deleted] {connector.get('name', connector_id)}")
+            deleted += 1
+        else:
+            print(f"    [FAILED] {connector_id}: {resp.status_code} — {resp.text[:200]}")
+            errors += 1
+
+    print(f"\n  Deleted {deleted} connector(s) ({errors} error(s))\n")
+    return deleted
+
+
+def purge(yes=False):
+    """Delete everything this repo installs: workflows, tools, agents, indices, connectors.
+
+    Dry-run by default: it lists what would be deleted and changes nothing.
+    Pass yes=True (CLI: `--yes`) to actually delete. Unlike `--delete-all`,
+    this does not re-deploy anything.
+    """
+    print("=== Purging the Security Mesh ===\n")
+    if not yes:
+        print("  DRY RUN — nothing will be deleted.\n")
+
+    counts = {
+        "workflows": delete_workflows(yes=yes),
+        "tools": delete_tools(yes=yes),
+        "agents": delete_agents(yes=yes),
+        "indices": delete_indices(yes=yes),
+        "connectors": delete_connectors(yes=yes),
+    }
+
+    print("\n=== Purge summary ===")
+    for kind, count in counts.items():
+        label = "would delete" if not yes else "deleted"
+        print(f"  {kind:12} {label}: {count}")
+    if not yes:
+        print("\n  Re-run with --yes to perform the deletion.\n")
+    return counts
 
 
 def register_agents_in_mesh(agent_name_to_builder_id):
@@ -2130,12 +2288,17 @@ def main():
     parser.add_argument(
         "--yes",
         action="store_true",
-        help="Confirm a destructive operation (required to actually delete workflows)",
+        help="Confirm a destructive operation (required to actually delete workflows, tools, agents, indices or connectors)",
     )
     parser.add_argument(
         "--delete-all",
         action="store_true",
-        help="Delete all mesh agents, tools, and workflows, then re-deploy",
+        help="Delete all mesh agents, tools, and workflows, then re-deploy; dry-run unless --yes",
+    )
+    parser.add_argument(
+        "--purge",
+        action="store_true",
+        help="Delete everything the mesh installs (workflows, tools, agents, indices, connectors); dry-run unless --yes. Does not re-deploy",
     )
     args = parser.parse_args()
 
@@ -2152,10 +2315,21 @@ def main():
         print("Validation complete.")
         return
 
+    if args.purge:
+        purge(yes=args.yes)
+        return
+
     if args.delete_all:
-        delete_workflows(yes=args.yes)
-        delete_agents()
-        delete_tools()
+        if not args.yes:
+            print("  DRY RUN — --delete-all without --yes changes nothing.\n")
+            delete_workflows(yes=False)
+            delete_tools(yes=False)
+            delete_agents(yes=False)
+            print("  Re-run with --yes to delete and re-deploy.\n")
+            return
+        delete_workflows(yes=True)
+        delete_agents(yes=True)
+        delete_tools(yes=True)
         print("\n  Waiting 15s for deletions to propagate...\n")
         time.sleep(15)
         create_all_indices()
