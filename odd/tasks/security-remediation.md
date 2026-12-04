@@ -384,3 +384,17 @@ the deploy creates. The delete path is now uniform:
   authored lines) and the documentation commit. The code slice is past the ~400-line review slice; the two
   commits stand on their own.
 
+L13 (2026-12-04, the delete report had to tell the truth)
+The first live dry run of `--purge` against the real cluster exposed a report bug: the dry-run branches
+returned `0` instead of the number of targets, so the summary printed `0` for everything while the sections
+above it listed items. Worse, the sections listed the ids the repository *expects*, not the ones that
+exist, so it announced "50 tools would be deleted" for a cluster with none of them.
+
+- The dry run now counts what the API actually lists (`deployed`) and says how many expected ids are not
+  deployed, so the numbers describe the cluster and not the intentions of the repository.
+- The dry run returns the count of the resources it would delete, and the purge summary reports it.
+- Live dry run against `mcg-playground-2-v2` (read-only): 0 tagged workflows, 48 deployed mesh tools, 8
+  deployed mesh agents, 2 mesh indices (`investigation-contexts`, `action-policies`), 0 mesh connectors. The
+  cluster holds the tools and the agents of an earlier deploy but no workflow at all, which is exactly the
+  half-deployed state the purge is meant to clean up.
+- `tests/test_purge.py` pins the report: the summary counts the resources that exist, not the expected ids.

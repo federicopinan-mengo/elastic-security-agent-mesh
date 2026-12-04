@@ -4,6 +4,7 @@ Fakes the Kibana and Elasticsearch HTTP surface (no network) with an in-memory
 store, so the destructive commands can be exercised without a cluster.
 """
 
+import re
 import sys
 from pathlib import Path
 
@@ -123,6 +124,20 @@ def test_purge_dry_run_deletes_nothing(fake_cluster, capsys):
     assert len(fake_cluster.workflows) == 2
     assert len(fake_cluster.connectors) == 3
     assert fake_cluster.indices["someone-else"] == 7
+
+
+def test_purge_dry_run_reports_what_exists_not_what_is_expected(fake_cluster, capsys):
+    setup.purge()
+
+    out = capsys.readouterr().out
+    summary = dict(re.findall(r"^  (\w+)\s+would delete: (\d+)$", out, re.M))
+    assert summary == {
+        "workflows": "1",
+        "tools": "1",
+        "agents": "1",
+        "indices": "2",
+        "connectors": "2",
+    }, "the report must count the resources that exist, not the expected ids"
 
 
 def test_purge_with_yes_removes_only_mesh_resources(fake_cluster):

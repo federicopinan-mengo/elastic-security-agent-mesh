@@ -1240,7 +1240,7 @@ def delete_workflows(yes=False):
             print(f"    - {wf.get('name', '')} ({wf.get('id', '')})")
         print(f"\n  {untagged} workflow(s) without the tag are left untouched.")
         print("  Re-run with --yes to perform the deletion.\n")
-        return 0
+        return len(targets)
 
     deleted = 0
     errors = 0
@@ -1755,9 +1755,8 @@ def delete_tools(yes=False):
     listed = _list_agent_builder_items(
         base_url, headers, "/api/agent_builder/tools", ("data", "items", "tools", "results")
     )
-    targets = sorted(
-        expected_ids
-        | {
+    deployed = sorted(
+        {
             t.get("id", "")
             for t in listed
             if isinstance(t, dict)
@@ -1765,14 +1764,18 @@ def delete_tools(yes=False):
             and t.get("id", "") not in MANUALLY_CREATED_TOOLS
         }
     )
+    targets = sorted(expected_ids | set(deployed))
 
     if not yes:
-        print(f"  DRY RUN — {len(targets)} tool(s) would be deleted:")
-        for tool_id in targets:
+        print(f"  DRY RUN — {len(deployed)} deployed tool(s) would be deleted:")
+        for tool_id in deployed:
             print(f"    - {tool_id}")
+        not_deployed = len(expected_ids - set(deployed))
+        if not_deployed:
+            print(f"  {not_deployed} expected tool(s) are not deployed.")
         print(f"  {len(MANUALLY_CREATED_TOOLS)} manual tool(s) are preserved.")
         print("  Re-run with --yes to perform the deletion.\n")
-        return 0
+        return len(deployed)
 
     deleted = 0
     errors = 0
@@ -1967,9 +1970,8 @@ def delete_agents(yes=False):
     listed = _list_agent_builder_items(
         base_url, headers, "/api/agent_builder/agents", ("data", "items", "agents", "results")
     )
-    targets = sorted(
-        expected_ids
-        | {
+    deployed = sorted(
+        {
             a.get("id", "")
             for a in listed
             if isinstance(a, dict)
@@ -1979,13 +1981,17 @@ def delete_agents(yes=False):
             )
         }
     )
+    targets = sorted(expected_ids | set(deployed))
 
     if not yes:
-        print(f"  DRY RUN — {len(targets)} agent(s) would be deleted:")
-        for agent_id in targets:
+        print(f"  DRY RUN — {len(deployed)} deployed agent(s) would be deleted:")
+        for agent_id in deployed:
             print(f"    - {agent_id}")
+        not_deployed = len(expected_ids - set(deployed))
+        if not_deployed:
+            print(f"  {not_deployed} expected agent(s) are not deployed.")
         print("  Re-run with --yes to perform the deletion.\n")
-        return 0
+        return len(deployed)
 
     deleted = 0
     errors = 0
@@ -2046,7 +2052,7 @@ def delete_indices(yes=False):
         for index_name in present:
             print(f"    - {index_name}")
         print("  Re-run with --yes to perform the deletion.\n")
-        return 0
+        return len(present)
 
     deleted = 0
     errors = 0
@@ -2107,7 +2113,7 @@ def delete_connectors(yes=False):
         for connector in targets:
             print(f"    - {connector.get('name', '')} ({connector.get('id', '')})")
         print("  Re-run with --yes to perform the deletion.\n")
-        return 0
+        return len(targets)
 
     deleted = 0
     errors = 0
