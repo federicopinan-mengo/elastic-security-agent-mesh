@@ -219,27 +219,36 @@ The script checks for each tool by ID. If `security-mesh.agent-registry`, `webse
 
 ```bash
 python scripts/setup.py                  # Full setup (Phase 1)
-python scripts/setup.py --validate       # Check environment variables only
+python scripts/setup.py --validate       # Check environment variables and endpoints only
 python scripts/setup.py --agents-only    # Re-sync agents with current tools (Phase 2)
-python scripts/setup.py --delete-all     # Delete agents and tools, then full re-deploy (see note on workflows)
 python scripts/setup.py --indices-only   # Only create indices (idempotent)
 python scripts/setup.py --workflows-only # Only import workflows
 python scripts/setup.py --tools-only     # Only create tools (requires workflows)
 python scripts/setup.py --seed-policies  # Only seed governance policies
 python scripts/setup.py --seed-knowledge # Seed operational knowledge (FP patterns, playbooks)
+
+# Deletion. Every delete is a dry run until you add --yes.
+python scripts/setup.py --delete-workflows      # List the mesh workflows it would delete
+python scripts/setup.py --delete-workflows --yes # Delete the workflows tagged oputils-mesh
+python scripts/setup.py --delete-all            # List the agents, tools and workflows it would delete
+python scripts/setup.py --delete-all --yes      # Delete them, then re-deploy everything
+python scripts/setup.py --purge                # List everything the mesh owns (workflows, tools,
+                                               #   agents, indices and connectors) it would delete
+python scripts/setup.py --purge --yes          # Delete all of it; nothing is re-deployed
 ```
 
 #### Re-deployment Notes
 
-**Workflows must be deleted manually before re-deploying.** The Kibana Workflows API creates new copies instead of updating existing ones, so re-running the import without deleting first will duplicate all workflows.
+Re-running the setup is safe: the import matches workflows by name and tag, so an
+existing workflow is updated (`PUT`) instead of duplicated (`POST`). Agents, tools
+and indices are idempotent too.
 
-To re-deploy:
-
-1. In Kibana, navigate to **Workflows** and filter by the `agent-mesh` tag
-2. Select all `agent-mesh` workflows and delete them
-3. Re-run `python scripts/setup.py` (or `--delete-all` for a full teardown of agents and tools first)
-
-Agents, tools, and indices are idempotent — re-running the script updates them in place without manual deletion. Only workflows require the manual step.
+`--delete-all` is the full teardown-and-redeploy: it removes the mesh workflows,
+agents and tools, waits for the deletions to propagate, then installs everything
+again. `--purge` is the nuclear option: it removes everything the mesh owns,
+including the indices (with every document they hold) and the two enrichment
+connectors, and it does not re-deploy anything. Neither runs a destructive step
+without `--yes`; without it, both only print what they would do.
 
 #### Agents and Tools Reference
 
